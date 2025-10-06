@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html style="font-size: 16px;" lang="en"><head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="utf-8">
+    <meta name="keywords" content="​Building a legacy of excellence since 1984">
+    <meta name="description" content="">
+    <title>Home</title>
+    <link rel="stylesheet" href="nicepage.css" media="screen">
+<link rel="stylesheet" href="index.css" media="screen">
+    <script class="u-script" type="text/javascript" src="jquery.js" defer=""></script>
+    <script class="u-script" type="text/javascript" src="nicepage.js" defer=""></script>
+    <meta name="generator" content="Nicepage 7.13.0, nicepage.com">
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    <link id="u-page-google-font" rel="stylesheet" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Roboto:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&amp;family=Open+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300;1,400;1,500;1,600;1,700;1,800&amp;family=Be+Vietnam+Pro:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&amp;family=Plus+Jakarta+Sans:ital,wght@0,200;0,300;0,400;0,500;0,600;0,700;0,800;1,200;1,300;1,400;1,500;1,600;1,700;1,800">
+    <script type="application/ld+json">{
+		"@context": "http://schema.org",
+		"@type": "Organization",
+		"name": "Site2",
+		"logo": "images/7c1b6f497530e10969f722afa6a0bfca.bhh-original-color-with-text-print.webp"
+}</script>
+<script>
+(function() {
+  // Initialize slider(s) by id/class
+  const slider = document.getElementById('myDraggableSlider');
+  if (!slider) return;
+
+  const track = slider.querySelector('.track');
+  let slides = Array.from(track.children);
+  let isDown = false;
+  let startX = 0;
+  let prevTranslate = 0;
+  let currentTranslate = 0;
+  let animationFrameId = null;
+  let slideStep = 0;
+  let minTranslate = 0;
+
+  function recalc() {
+    slides = Array.from(track.children);
+    const gap = parseFloat(getComputedStyle(track).gap) || 0;
+    const slideRect = slides[0] ? slides[0].getBoundingClientRect() : { width: 0 };
+    slideStep = Math.round(slideRect.width + gap);
+    // maximum negative translate = total width - visible width
+    const totalWidth = track.scrollWidth;
+    const visible = slider.clientWidth;
+    minTranslate = Math.min(0, visible - totalWidth);
+    // if translate out of bounds, clamp
+    currentTranslate = clamp(currentTranslate, minTranslate, 0);
+    setTransform(currentTranslate);
+  }
+
+  function clamp(v, a, b) {
+    return Math.max(a, Math.min(b, v));
+  }
+
+  function setTransform(x) {
+    track.style.transform = `translate3d(${x}px,0,0)`;
+  }
+
+  function onPointerDown(e) {
+    isDown = true;
+    slider.classList.add('dragging');
+    startX = e.clientX;
+    prevTranslate = currentTranslate;
+    // prevent text/image drag
+    track.setPointerCapture && track.setPointerCapture(e.pointerId);
+    track.style.transition = 'none';
+  }
+
+  function onPointerMove(e) {
+    if (!isDown) return;
+    const dx = e.clientX - startX;
+    currentTranslate = prevTranslate + dx;
+    // clamp while dragging (soft clamp to allow slight overscroll)
+    const over = 80; // how much user can overshoot
+    currentTranslate = clamp(currentTranslate, minTranslate - over, 0 + over);
+    // use rAF for smoothness
+    if (!animationFrameId) {
+      animationFrameId = requestAnimationFrame(() => {
+        setTransform(currentTranslate);
+        animationFrameId = null;
+      });
+    }
+    e.preventDefault();
+  }
+
+  function onPointerUp(e) {
+    if (!isDown) return;
+    isDown = false;
+    slider.classList.remove('dragging');
+    track.releasePointerCapture && track.releasePointerCapture(e.pointerId);
+
+    // Snap to nearest slide
+    if (slideStep <= 0) {
+      track.style.transition = '';
+      return;
+    }
+    // compute nearest index from currentTranslate
+    let index = Math.round(-currentTranslate / slideStep);
+    index = Math.max(0, Math.min(index, slides.length - 1));
+    currentTranslate = clamp(-index * slideStep, minTranslate, 0);
+    // animate to snapped position
+    track.style.transition = 'transform 300ms cubic-bezier(.22,.9,.35,1)';
+    setTransform(currentTranslate);
+  }
+
+  // Mouse leave should act like pointerup
+  function onPointerCancel(e) { if (isDown) onPointerUp(e); }
+
+  // Keyboard navigation (left/right) for convenience
+  function onKey(e) {
+    if (e.key === 'ArrowRight') moveBy(1);
+    if (e.key === 'ArrowLeft') moveBy(-1);
+  }
+  function moveBy(delta) {
+    const gap = parseFloat(getComputedStyle(track).gap) || 0;
+    const step = slideStep || (slides[0] ? slides[0].getBoundingClientRect().width + gap : 320);
+    // find nearest index
+    let index = Math.round(-currentTranslate / step);
+    index = clamp(index + delta, 0, slides.length - 1);
+    currentTranslate = clamp(-index * step, minTranslate, 0);
+    track.style.transition = 'transform 300ms cubic-bezier(.22,.9,.35,1)';
+    setTransform(currentTranslate);
+  }
+
+  // Events
+  track.addEventListener('pointerdown', onPointerDown);
+  window.addEventListener('pointermove', onPointerMove);
+  window.addEventListener('pointerup', onPointerUp);
+  window.addEventListener('pointercancel', onPointerCancel);
+  window.addEventListener('resize', recalc);
+  window.addEventListener('keydown', onKey);
+
+  // Initial calc after images load
+  function waitImages(cb) {
+    const imgs = Array.from(track.querySelectorAll('img'));
+    let left = imgs.length;
+    if (!left) return cb();
+    imgs.forEach(i => {
+      if (i.complete) { left--; if (!left) cb(); return; }
+      i.addEventListener('load', () => { left--; if (!left) cb(); });
+      i.addEventListener('error', () => { left--; if (!left) cb(); });
+    });
+  }
+  waitImages(recalc);
+
+  // expose for debugging (optional)
+  slider._recalc = recalc;
+})();
+</script>
+    <meta name="theme-color" content="#478ac9">
+    <meta property="og:title" content="Home">
+    <meta property="og:description" content="">
+    <meta property="og:type" content="website">
+  <meta data-intl-tel-input-cdn-path="intlTelInput/"></head>
+  <body data-home-page="Home.html" data-home-page-title="Home" data-path-to-root="./" data-include-products="true" class="u-body u-clearfix u-xl-mode" data-lang="en"><header class="u-clearfix u-grey-10 u-header u-header" id="header" data-animation-name="" data-animation-duration="0" data-animation-delay="0" data-animation-direction=""><style class="u-sticky-style" data-style-id="cebc">.u-sticky-fixed.u-sticky-cebc, .u-body.u-sticky-fixed .u-sticky-cebc {
+box-shadow: 5px 5px 20px 0 rgba(0,0,0,0.4) !important
+}.u-sticky-fixed.u-sticky-cebc:before, .u-body.u-sticky-fixed .u-sticky-cebc:before {
+borders: top right bottom left !important
+}</style><div class="u-clearfix u-sheet u-sheet-1">
+        <a href="index.html" data-page-id="82973182" class="u-image u-logo u-image-1" data-image-width="12800" data-image-height="2832">
+          <img src="images/7c1b6f497530e10969f722afa6a0bfca.bhh-original-color-with-text-print.webp" class="u-logo-image u-logo-image-1" title="Home">
+        </a>
+        <nav class="u-align-left u-font-size-14 u-menu u-menu-hamburger u-menu-open-right u-nav-spacing-25 u-offcanvas u-menu-1" data-responsive-from="XL" role="navigation">
+          <div class="menu-collapse">
+            <a class="u-button-style u-file-icon u-hamburger-link u-nav-link u-text-active-grey-5 u-text-body-alt-color u-text-hover-grey-5 u-file-icon-1" href="#" tabindex="-1" aria-label="Open menu" aria-controls="fc17">
+              <img src="images/130918.png" alt="">
+            </a>
+          </div>
+          <div class="u-custom-menu u-nav-container">
+            <ul role="menubar" class="u-nav u-unstyled u-nav-1"><li role="none" class="u-nav-item"><a role="menuitem" class="u-button-style u-nav-link u-text-active-palette-1-base u-text-hover-palette-2-base" href="./" style="padding: 10px 20px;">Home</a>
+</li><li role="none" class="u-nav-item"><a role="menuitem" class="u-button-style u-nav-link u-text-active-palette-1-base u-text-hover-palette-2-base" href="About.html" style="padding: 10px 20px;">About</a>
+</li><li role="none" class="u-nav-item"><a role="menuitem" class="u-button-style u-nav-link u-text-active-palette-1-base u-text-hover-palette-2-base" href="Contact.html" style="padding: 10px 20px;">Contact</a>
+</li><li role="none" class="u-nav-item"><a role="menuitem" class="u-button-style u-nav-link u-text-active-palette-1-base u-text-hover-palette-2-base" href="our-projects.html" style="padding: 10px 20px;">our projects</a>
+</li><li role="none" class="u-nav-item"><a role="menuitem" class="u-button-style u-nav-link u-text-active-palette-1-base u-text-hover-palette-2-base" href="our-companies.html" style="padding: 10px 20px;">our companies</a>
+</li></ul>
+          </div>
+          <div class="u-custom-menu u-nav-container-collapse" id="fc17" role="region" aria-label="Menu panel">
+            <div class="u-align-center u-container-align-center u-container-style u-grey-10 u-inner-container-layout u-opacity u-opacity-95 u-sidenav">
+              <div class="u-inner-container-layout u-sidenav-overflow">
+                <div class="u-menu-close u-menu-close-1" tabindex="-1" aria-label="Close menu"></div>
+                <img class="u-image u-image-contain u-image-default u-image-2" src="images/7c1b6f497530e10969f722afa6a0bfca.bhh-original-color-with-text-print.webp" alt="" data-image-width="12800" data-image-height="2832" data-href="./" data-page-id="82973182" title="Home">
+                <ul class="u-align-left u-custom-font u-nav u-popupmenu-items u-unstyled u-nav-2" role="menubar"><li role="none" class="u-nav-item"><a role="menuitem" class="u-button-style u-nav-link" href="index.html">Home</a>
+</li><li role="none" class="u-nav-item"><a role="menuitem" class="u-button-style u-nav-link" href="About.html">About</a>
+</li><li role="none" class="u-nav-item"><a role="menuitem" class="u-button-style u-nav-link" href="Contact.html">Contact</a>
+</li><li role="none" class="u-nav-item"><a role="menuitem" class="u-button-style u-nav-link" href="our-projects.html">our projects</a>
+</li><li role="none" class="u-nav-item"><a role="menuitem" class="u-button-style u-nav-link" href="our-companies.html">our companies</a>
+</li></ul><span class="u-border-1 u-border-black u-file-icon u-icon u-icon-circle u-text-palette-1-base u-icon-1" data-href="https://www.linkedin.com/company/buhaleeba-holding-group/"><img src="images/618.png" alt=""></span><span class="u-border-1 u-border-black u-file-icon u-icon u-icon-circle u-text-palette-1-base u-icon-2" data-href="https://www.facebook.com/buhaleebagroup"><img src="images/2449483.png" alt=""></span>
+              </div>
+            </div>
+            <div class="u-black u-menu-overlay u-opacity u-opacity-70"></div>
+          </div>
+        </nav>
+      </div></header>
+    <section class="u-clearfix u-grey-10 u-section-1" id="block-1">
+      <div class="u-clearfix u-sheet u-valign-middle-lg u-valign-middle-md u-valign-middle-sm u-sheet-1">
+        <h1 class="u-custom-font u-text u-text-black u-text-1" data-custom-animation="{&quot;animation&quot;:{&quot;XXL&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:false,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;XL&quot;:{&quot;steps&quot;:[{&quot;dist&quot;:0.5,&quot;skip&quot;:0,&quot;blur&quot;:0,&quot;sticky&quot;:false,&quot;fixed&quot;:true,&quot;mx&quot;:0,&quot;my&quot;:0,&quot;op&quot;:0,&quot;rot&quot;:0,&quot;sx&quot;:1,&quot;sy&quot;:1,&quot;bgy&quot;:0}],&quot;hidden&quot;:false,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;LG&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:false,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;MD&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:false,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;SM&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:true,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;XS&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:true,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}}},&quot;container&quot;:&quot;&quot;}"> Bui​​lding a Legacy of Excellence <span class="u-text-color-var" style="--text-color-var: #103768;">S</span><span class="u-text-color-var" style="--text-color-var: #103768;">ince</span><span class="u-text-color-var" style="--text-color-var: #103768;">1984</span>
+        </h1>
+        <a href="About.html" data-page-id="47502848" class="u-btn u-button-style u-color-var u-custom-font u-hover-color-var u-btn-1" data-custom-animation="{&quot;animation&quot;:{&quot;XXL&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:false,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;XL&quot;:{&quot;steps&quot;:[{&quot;dist&quot;:0.5,&quot;skip&quot;:0,&quot;blur&quot;:0,&quot;sticky&quot;:false,&quot;fixed&quot;:true,&quot;mx&quot;:0,&quot;my&quot;:0,&quot;op&quot;:0,&quot;rot&quot;:0,&quot;sx&quot;:1,&quot;sy&quot;:1,&quot;bgy&quot;:0}],&quot;hidden&quot;:false,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;LG&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:false,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;MD&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:false,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;SM&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:true,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;XS&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:true,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}}},&quot;container&quot;:&quot;&quot;}" title="About">Learn more<span style="font-weight: 400;"></span> &nbsp;<span class="u-file-icon u-icon u-icon-1"><img src="images/545682-1ca20afc.png" alt=""></span>
+        </a>
+      </div>
+    </section>
+    <section class="u-align-center u-clearfix u-container-align-center u-white u-section-2" id="block-8">
+      <div class="u-clearfix u-sheet u-valign-bottom-xl u-valign-middle-lg u-valign-middle-md u-valign-middle-sm u-valign-middle-xs u-sheet-1">
+        <div class="u-expanded-width u-list u-list-1">
+          <div class="u-layout-spacing-all u-repeater u-repeater-1">
+            <div class="u-align-center u-container-align-center u-container-style u-list-item u-repeater-item u-list-item-1" data-animation-name="customAnimationIn" data-animation-duration="1000" data-animation-delay="0">
+              <div class="u-container-layout u-similar-container u-valign-top-lg u-valign-top-md u-valign-top-sm u-valign-top-xs u-container-layout-1">
+                <h3 class="u-align-center u-custom-font u-text u-text-color-var u-text-default u-text-1" data-animation-name="counter" data-animation-event="scroll" data-animation-duration="3000">5K+</h3>
+                <div class="u-border-2 u-border-color-var u-expanded-width u-line u-line-horizontal u-opacity u-opacity-70 u-line-1"></div>
+                <p class="u-align-center u-custom-font u-text u-text-2"> EMPLOYEES</p>
+              </div>
+            </div>
+            <div class="u-align-center u-container-align-center u-container-style u-list-item u-repeater-item u-list-item-2" data-animation-name="customAnimationIn" data-animation-duration="1000" data-animation-delay="0">
+              <div class="u-container-layout u-similar-container u-valign-top-lg u-valign-top-md u-valign-top-sm u-valign-top-xs u-container-layout-2">
+                <h3 class="u-align-center u-custom-font u-text u-text-color-var u-text-default u-text-3" data-animation-name="counter" data-animation-event="scroll" data-animation-duration="3000">30+</h3>
+                <div class="u-border-2 u-border-color-var u-expanded-width u-line u-line-horizontal u-opacity u-opacity-70 u-line-2"></div>
+                <p class="u-align-center u-custom-font u-text u-text-4">COMPANIES</p>
+              </div>
+            </div>
+            <div class="u-align-center u-container-align-center u-container-style u-list-item u-repeater-item u-list-item-3" data-animation-name="customAnimationIn" data-animation-duration="1000" data-animation-delay="0">
+              <div class="u-container-layout u-similar-container u-valign-top-lg u-valign-top-md u-valign-top-sm u-valign-top-xs u-container-layout-3">
+                <h3 class="u-align-center u-custom-font u-text u-text-color-var u-text-default u-text-5" data-animation-name="counter" data-animation-event="scroll" data-animation-duration="3000">41+</h3>
+                <div class="u-border-2 u-border-color-var u-expanded-width u-line u-line-horizontal u-opacity u-opacity-70 u-line-3"></div>
+                <p class="u-align-center u-custom-font u-text u-text-6">YEARS</p>
+              </div>
+            </div>
+            <div class="u-align-center u-container-align-center u-container-style u-list-item u-repeater-item u-list-item-4" data-animation-name="customAnimationIn" data-animation-duration="1000" data-animation-delay="0">
+              <div class="u-container-layout u-similar-container u-valign-top-lg u-valign-top-md u-valign-top-sm u-valign-top-xs u-container-layout-4">
+                <h3 class="u-align-center u-custom-font u-text u-text-color-var u-text-default u-text-7" data-animation-name="counter" data-animation-event="scroll" data-animation-duration="3000">20+</h3>
+                <div class="u-border-2 u-border-color-var u-expanded-width u-line u-line-horizontal u-opacity u-opacity-70 u-line-4"></div>
+                <p class="u-align-center u-custom-font u-text u-text-8"> NATIONALITIES</p>
+              </div>
+            </div>
+            <div class="u-align-center u-container-align-center u-container-style u-list-item u-repeater-item u-list-item-5" data-animation-name="customAnimationIn" data-animation-duration="1000" data-animation-delay="0">
+              <div class="u-container-layout u-similar-container u-valign-top-lg u-valign-top-md u-valign-top-sm u-valign-top-xs u-container-layout-5">
+                <h3 class="u-align-center u-custom-font u-text u-text-color-var u-text-default u-text-9" data-animation-name="counter" data-animation-event="scroll" data-animation-duration="3000">87+</h3>
+                <div class="u-border-2 u-border-color-var u-expanded-width u-line u-line-horizontal u-opacity u-opacity-70 u-line-5"></div>
+                <p class="u-align-center u-custom-font u-text u-text-10"> BRANDS</p>
+              </div>
+            </div>
+            <div class="u-align-center u-container-align-center u-container-style u-list-item u-repeater-item u-list-item-6" data-animation-name="customAnimationIn" data-animation-duration="1000" data-animation-delay="0">
+              <div class="u-container-layout u-similar-container u-valign-top-lg u-valign-top-md u-valign-top-sm u-valign-top-xs u-container-layout-6">
+                <h3 class="u-align-center u-custom-font u-text u-text-color-var u-text-default u-text-11" data-animation-name="counter" data-animation-event="scroll" data-animation-duration="3000">30+</h3>
+                <div class="u-border-2 u-border-color-var u-expanded-width u-line u-line-horizontal u-opacity u-opacity-70 u-line-6"></div>
+                <p class="u-align-center u-custom-font u-text u-text-12"> SHOWROOMS</p>
+              </div>
+            </div>
+            <div class="u-align-center u-container-align-center u-container-style u-list-item u-repeater-item u-list-item-7" data-animation-name="customAnimationIn" data-animation-duration="1000" data-animation-delay="0">
+              <div class="u-container-layout u-similar-container u-valign-top-lg u-valign-top-md u-valign-top-sm u-valign-top-xs u-container-layout-7">
+                <h3 class="u-align-center u-custom-font u-text u-text-color-var u-text-default u-text-13" data-animation-name="counter" data-animation-event="scroll" data-animation-duration="3000">20+</h3>
+                <div class="u-border-2 u-border-color-var u-expanded-width u-line u-line-horizontal u-opacity u-opacity-70 u-line-7"></div>
+                <p class="u-align-center u-custom-font u-text u-text-14"> SERVICE CENTERS</p>
+              </div>
+            </div>
+            <div class="u-align-center u-container-align-center u-container-style u-list-item u-repeater-item u-list-item-8" data-animation-name="customAnimationIn" data-animation-duration="1000" data-animation-delay="0">
+              <div class="u-container-layout u-similar-container u-valign-top-lg u-valign-top-md u-valign-top-sm u-valign-top-xs u-container-layout-8">
+                <h3 class="u-align-center u-custom-font u-text u-text-color-var u-text-default u-text-15" data-animation-name="counter" data-animation-event="scroll" data-animation-duration="3000">10K+</h3>
+                <div class="u-border-2 u-border-color-var u-expanded-width u-line u-line-horizontal u-opacity u-opacity-70 u-line-8"></div>
+                <p class="u-align-center u-custom-font u-text u-text-16"> COMPLETED CONTRACTING-RELATED PROJECTS</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="u-clearfix u-grey-10 u-section-3" id="block-3">
+      <div class="u-clearfix u-sheet u-valign-bottom-xl u-valign-middle-lg u-valign-middle-sm u-sheet-1">
+        <div class="custom-expanded u-hidden u-layout-horizontal u-list u-list-1">
+          <div class="u-repeater u-repeater-1">
+            <div class="u-align-center u-container-align-center u-container-style u-custom-item u-list-item u-repeater-item u-list-item-1" data-animation-name="customAnimationIn" data-animation-duration="1000" data-animation-delay="0">
+              <div class="u-container-layout u-similar-container u-container-layout-1"><span class="u-color-var u-file-icon u-icon u-icon-circle u-icon-1" data-href="our-companies.html" data-page-id="1871005216" title="our companies" data-animation-name="customAnimationIn" data-animation-duration="1000" data-animation-delay="0"><img src="images/3555329.png" alt=""></span>
+                <h4 class="u-custom-font u-text u-text-1" data-animation-name="customAnimationIn" data-animation-duration="1000" data-animation-delay="0">Car Services &amp;<br>Accessories 
+                </h4>
+              </div>
+            </div>
+            <div class="u-align-center u-container-align-center u-container-style u-custom-item u-list-item u-repeater-item">
+              <div class="u-container-layout u-similar-container u-container-layout-2"><span class="u-color-var u-file-icon u-icon u-icon-circle u-icon-2" data-href="our-companies.html" data-page-id="1871005216" title="our companies" data-animation-name="customAnimationIn" data-animation-duration="1000" data-animation-delay="0"><img src="images/563918.png" alt=""></span>
+                <h4 class="u-custom-font u-text u-text-2" data-animation-name="customAnimationIn" data-animation-duration="1000" data-animation-delay="0">hospitality</h4>
+              </div>
+            </div>
+            <div class="u-align-center u-container-align-center u-container-style u-custom-item u-list-item u-repeater-item">
+              <div class="u-container-layout u-similar-container u-container-layout-3"><span class="u-color-var u-file-icon u-icon u-icon-circle u-icon-3" data-href="our-companies.html" data-page-id="1871005216" title="our companies" data-animation-name="customAnimationIn" data-animation-duration="1000" data-animation-delay="0"><img src="images/602275.png" alt=""></span>
+                <h4 class="u-custom-font u-text u-text-3" data-animation-name="customAnimationIn" data-animation-duration="1000" data-animation-delay="0"> Engineering &amp;<br>&nbsp; Real Estate
+                </h4>
+              </div>
+            </div>
+            <div class="u-align-center u-container-align-center u-container-style u-custom-item u-list-item u-repeater-item">
+              <div class="u-container-layout u-similar-container u-container-layout-4"><span class="u-color-var u-file-icon u-icon u-icon-circle u-icon-4" data-href="our-companies.html" data-page-id="1871005216" title="our companies" data-animation-name="customAnimationIn" data-animation-duration="1000" data-animation-delay="0"><img src="images/9084333.png" alt=""></span>
+                <h4 class="u-custom-font u-text u-text-4" data-animation-name="customAnimationIn" data-animation-duration="1000" data-animation-delay="0"> Finance &amp;<br>&nbsp; Investments
+                </h4>
+              </div>
+            </div>
+            <div class="u-align-center u-container-align-center u-container-style u-custom-item u-list-item u-repeater-item">
+              <div class="u-container-layout u-similar-container u-container-layout-5"><span class="u-color-var u-file-icon u-icon u-icon-circle u-icon-5" data-href="our-companies.html" data-page-id="1871005216" title="our companies" data-animation-name="customAnimationIn" data-animation-duration="1000" data-animation-delay="0"><img src="images/3113031.png" alt=""></span>
+                <h4 class="u-custom-font u-text u-text-5" data-animation-name="customAnimationIn" data-animation-duration="1000" data-animation-delay="0"> Business
+ Services</h4>
+              </div>
+            </div>
+            <div class="u-align-center u-container-align-center u-container-style u-custom-item u-list-item u-repeater-item">
+              <div class="u-container-layout u-similar-container u-container-layout-6"><span class="u-color-var u-file-icon u-icon u-icon-circle u-icon-6" data-href="our-companies.html" data-page-id="1871005216" title="our companies" data-animation-name="customAnimationIn" data-animation-duration="1000" data-animation-delay="0"><img src="images/3247956.png" alt=""></span>
+                <h4 class="u-custom-font u-text u-text-6" data-animation-name="customAnimationIn" data-animation-duration="1000" data-animation-delay="0"> Electro mechanical
+ &amp; Technical Works</h4>
+              </div>
+            </div>
+          </div>
+          <a class="u-color-var u-gallery-nav u-gallery-nav-prev u-icon-circle u-opacity u-opacity-70 u-spacing-10 u-text-white u-gallery-nav-1" href="#" role="button"><span aria-hidden="true">
+              <svg viewBox="0 0 477.175 477.175"><path d="M145.188,238.575l215.5-215.5c5.3-5.3,5.3-13.8,0-19.1s-13.8-5.3-19.1,0l-225.1,225.1c-5.3,5.3-5.3,13.8,0,19.1l225.1,225
+		c2.6,2.6,6.1,4,9.5,4s6.9-1.3,9.5-4c5.3-5.3,5.3-13.8,0-19.1L145.188,238.575z"></path></svg></span><span class="sr-only">
+              <svg viewBox="0 0 477.175 477.175"><path d="M145.188,238.575l215.5-215.5c5.3-5.3,5.3-13.8,0-19.1s-13.8-5.3-19.1,0l-225.1,225.1c-5.3,5.3-5.3,13.8,0,19.1l225.1,225
+		c2.6,2.6,6.1,4,9.5,4s6.9-1.3,9.5-4c5.3-5.3,5.3-13.8,0-19.1L145.188,238.575z"></path></svg></span>
+          </a>
+          <a class="u-color-var u-gallery-nav u-gallery-nav-next u-icon-circle u-opacity u-opacity-70 u-spacing-10 u-text-white u-gallery-nav-2" href="#" role="button"><span aria-hidden="true">
+              <svg viewBox="0 0 477.175 477.175"><path d="M360.731,229.075l-225.1-225.1c-5.3-5.3-13.8-5.3-19.1,0s-5.3,13.8,0,19.1l215.5,215.5l-215.5,215.5
+		c-5.3,5.3-5.3,13.8,0,19.1c2.6,2.6,6.1,4,9.5,4c3.4,0,6.9-1.3,9.5-4l225.1-225.1C365.931,242.875,365.931,234.275,360.731,229.075z"></path></svg></span><span class="sr-only">
+              <svg viewBox="0 0 477.175 477.175"><path d="M360.731,229.075l-225.1-225.1c-5.3-5.3-13.8-5.3-19.1,0s-5.3,13.8,0,19.1l215.5,215.5l-215.5,215.5
+		c-5.3,5.3-5.3,13.8,0,19.1c2.6,2.6,6.1,4,9.5,4c3.4,0,6.9-1.3,9.5-4l225.1-225.1C365.931,242.875,365.931,234.275,360.731,229.075z"></path></svg></span>
+          </a>
+        </div>
+        <div class="u-expanded-width u-list u-list-2">
+          <div class="u-repeater u-repeater-2">
+            <div class="u-align-center u-container-align-center u-container-align-center-lg u-container-align-center-md u-container-align-center-sm u-container-align-center-xl u-container-style u-list-item u-repeater-item u-list-item-7">
+              <div class="u-container-layout u-similar-container u-container-layout-7"><span class="u-custom-item u-file-icon u-grey-10 u-hover-feature u-icon u-icon-circle u-icon-7" data-animation-name="" data-animation-duration="0" data-animation-delay="0" data-animation-direction="" data-custom-animation="{&quot;animation&quot;:{&quot;XXL&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:false,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;XL&quot;:{&quot;steps&quot;:[{&quot;dist&quot;:0.5,&quot;skip&quot;:0,&quot;blur&quot;:0,&quot;sticky&quot;:false,&quot;fixed&quot;:true,&quot;mx&quot;:0,&quot;my&quot;:0,&quot;op&quot;:0,&quot;rot&quot;:0,&quot;sx&quot;:1,&quot;sy&quot;:1,&quot;bgy&quot;:0}],&quot;hidden&quot;:false,&quot;start&quot;:{&quot;at&quot;:&quot;middle&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;LG&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:false,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;MD&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:false,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;SM&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:true,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;XS&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:true,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}}},&quot;container&quot;:&quot;&quot;}" data-href="our-companies.html" data-page-id="1871005216" title="our companies"><img src="images/563918.png" alt=""></span>
+                <p class="u-custom-font u-custom-item u-small-text u-text u-text-default u-text-variant u-text-7" data-custom-animation="{&quot;animation&quot;:{&quot;XXL&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:false,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;XL&quot;:{&quot;steps&quot;:[{&quot;dist&quot;:0.5,&quot;skip&quot;:0,&quot;blur&quot;:0,&quot;sticky&quot;:false,&quot;fixed&quot;:true,&quot;mx&quot;:0,&quot;my&quot;:0,&quot;op&quot;:0,&quot;rot&quot;:0,&quot;sx&quot;:1,&quot;sy&quot;:1,&quot;bgy&quot;:0}],&quot;hidden&quot;:false,&quot;start&quot;:{&quot;at&quot;:&quot;middle&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;LG&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:false,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;MD&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:false,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;SM&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:true,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;XS&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:true,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}}},&quot;container&quot;:&quot;&quot;}"> Hospitality</p>
+              </div>
+            </div>
+            <div class="u-align-center u-container-align-center u-container-align-center-lg u-container-align-center-md u-container-align-center-sm u-container-align-center-xl u-container-style u-list-item u-repeater-item u-list-item-8">
+              <div class="u-container-layout u-similar-container u-container-layout-8"><span class="u-custom-item u-file-icon u-grey-10 u-hover-feature u-icon u-icon-circle u-icon-8" data-animation-name="" data-animation-duration="0" data-animation-delay="0" data-animation-direction="" data-custom-animation="{&quot;animation&quot;:{&quot;XXL&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:false,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;XL&quot;:{&quot;steps&quot;:[{&quot;dist&quot;:0.5,&quot;skip&quot;:0,&quot;blur&quot;:0,&quot;sticky&quot;:false,&quot;fixed&quot;:true,&quot;mx&quot;:0,&quot;my&quot;:0,&quot;op&quot;:0,&quot;rot&quot;:0,&quot;sx&quot;:1,&quot;sy&quot;:1,&quot;bgy&quot;:0}],&quot;hidden&quot;:false,&quot;start&quot;:{&quot;at&quot;:&quot;middle&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;LG&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:false,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;MD&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:false,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;SM&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:true,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;XS&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:true,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}}},&quot;container&quot;:&quot;&quot;}" data-href="our-companies.html" data-page-id="1871005216" title="our companies"><img src="images/3523183.png" alt=""></span>
+                <p class="u-custom-font u-custom-item u-small-text u-text u-text-default u-text-variant u-text-8" data-custom-animation="{&quot;animation&quot;:{&quot;XXL&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:false,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;XL&quot;:{&quot;steps&quot;:[{&quot;dist&quot;:0.5,&quot;skip&quot;:0,&quot;blur&quot;:0,&quot;sticky&quot;:false,&quot;fixed&quot;:true,&quot;mx&quot;:0,&quot;my&quot;:0,&quot;op&quot;:0,&quot;rot&quot;:0,&quot;sx&quot;:1,&quot;sy&quot;:1,&quot;bgy&quot;:0}],&quot;hidden&quot;:false,&quot;start&quot;:{&quot;at&quot;:&quot;middle&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;LG&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:false,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;MD&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:false,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;SM&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:true,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;XS&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:true,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}}},&quot;container&quot;:&quot;&quot;}"> Engineering &amp;
+ Real Estate</p>
+              </div>
+            </div>
+            <div class="u-align-center u-container-align-center u-container-align-center-lg u-container-align-center-md u-container-align-center-sm u-container-align-center-xl u-container-style u-list-item u-repeater-item u-list-item-9">
+              <div class="u-container-layout u-similar-container u-container-layout-9"><span class="u-custom-item u-file-icon u-grey-10 u-hover-feature u-icon u-icon-circle u-icon-9" data-animation-name="" data-animation-duration="0" data-animation-delay="0" data-animation-direction="" data-custom-animation="{&quot;animation&quot;:{&quot;XXL&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:false,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;XL&quot;:{&quot;steps&quot;:[{&quot;dist&quot;:0.5,&quot;skip&quot;:0,&quot;blur&quot;:0,&quot;sticky&quot;:false,&quot;fixed&quot;:true,&quot;mx&quot;:0,&quot;my&quot;:0,&quot;op&quot;:0,&quot;rot&quot;:0,&quot;sx&quot;:1,&quot;sy&quot;:1,&quot;bgy&quot;:0}],&quot;hidden&quot;:false,&quot;start&quot;:{&quot;at&quot;:&quot;middle&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;LG&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:false,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;MD&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:false,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;SM&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:true,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;XS&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:true,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}}},&quot;container&quot;:&quot;&quot;}" data-href="our-companies.html" data-page-id="1871005216" title="our companies"><img src="images/15188140.png" alt=""></span>
+                <p class="u-custom-font u-custom-item u-small-text u-text u-text-default u-text-variant u-text-9" data-custom-animation="{&quot;animation&quot;:{&quot;XXL&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:false,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;XL&quot;:{&quot;steps&quot;:[{&quot;dist&quot;:0.5,&quot;skip&quot;:0,&quot;blur&quot;:0,&quot;sticky&quot;:false,&quot;fixed&quot;:true,&quot;mx&quot;:0,&quot;my&quot;:0,&quot;op&quot;:0,&quot;rot&quot;:0,&quot;sx&quot;:1,&quot;sy&quot;:1,&quot;bgy&quot;:0}],&quot;hidden&quot;:false,&quot;start&quot;:{&quot;at&quot;:&quot;middle&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;LG&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:false,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;MD&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:false,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;SM&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:true,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;XS&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:true,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}}},&quot;container&quot;:&quot;&quot;}"> Car Services
+ &amp; Accessories</p>
+              </div>
+            </div>
+            <div class="u-align-center u-container-align-center u-container-align-center-lg u-container-align-center-md u-container-align-center-sm u-container-align-center-xl u-container-style u-list-item u-repeater-item u-list-item-10">
+              <div class="u-container-layout u-similar-container u-container-layout-10"><span class="u-custom-item u-file-icon u-grey-10 u-hover-feature u-icon u-icon-circle u-icon-10" data-animation-name="" data-animation-duration="0" data-animation-delay="0" data-animation-direction="" data-custom-animation="{&quot;animation&quot;:{&quot;XXL&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:false,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;XL&quot;:{&quot;steps&quot;:[{&quot;dist&quot;:0.5,&quot;skip&quot;:0,&quot;blur&quot;:0,&quot;sticky&quot;:false,&quot;fixed&quot;:true,&quot;mx&quot;:0,&quot;my&quot;:0,&quot;op&quot;:0,&quot;rot&quot;:0,&quot;sx&quot;:1,&quot;sy&quot;:1,&quot;bgy&quot;:0}],&quot;hidden&quot;:false,&quot;start&quot;:{&quot;at&quot;:&quot;middle&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;LG&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:false,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;MD&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:false,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;SM&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:true,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;XS&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:true,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}}},&quot;container&quot;:&quot;&quot;}" data-href="our-companies.html" data-page-id="1871005216" title="our companies"><img src="images/1763477.png" alt=""></span>
+                <p class="u-custom-font u-custom-item u-small-text u-text u-text-default u-text-variant u-text-10" data-custom-animation="{&quot;animation&quot;:{&quot;XXL&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:false,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;XL&quot;:{&quot;steps&quot;:[{&quot;dist&quot;:0.5,&quot;skip&quot;:0,&quot;blur&quot;:0,&quot;sticky&quot;:false,&quot;fixed&quot;:true,&quot;mx&quot;:0,&quot;my&quot;:0,&quot;op&quot;:0,&quot;rot&quot;:0,&quot;sx&quot;:1,&quot;sy&quot;:1,&quot;bgy&quot;:0}],&quot;hidden&quot;:false,&quot;start&quot;:{&quot;at&quot;:&quot;middle&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;LG&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:false,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;MD&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:false,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;SM&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:true,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;XS&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:true,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}}},&quot;container&quot;:&quot;&quot;}"> Finance &amp;
+ Investments</p>
+              </div>
+            </div>
+            <div class="u-align-center u-container-align-center u-container-align-center-lg u-container-align-center-md u-container-align-center-sm u-container-align-center-xl u-container-style u-list-item u-repeater-item u-list-item-11">
+              <div class="u-container-layout u-similar-container u-container-layout-11"><span class="u-custom-item u-file-icon u-grey-10 u-hover-feature u-icon u-icon-circle u-icon-11" data-animation-name="" data-animation-duration="0" data-animation-delay="0" data-animation-direction="" data-custom-animation="{&quot;animation&quot;:{&quot;XXL&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:false,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;XL&quot;:{&quot;steps&quot;:[{&quot;dist&quot;:0.5,&quot;skip&quot;:0,&quot;blur&quot;:0,&quot;sticky&quot;:false,&quot;fixed&quot;:true,&quot;mx&quot;:0,&quot;my&quot;:0,&quot;op&quot;:0,&quot;rot&quot;:0,&quot;sx&quot;:1,&quot;sy&quot;:1,&quot;bgy&quot;:0}],&quot;hidden&quot;:false,&quot;start&quot;:{&quot;at&quot;:&quot;middle&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;LG&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:false,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;MD&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:false,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;SM&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:true,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;XS&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:true,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}}},&quot;container&quot;:&quot;&quot;}" data-href="our-companies.html" data-page-id="1871005216" title="our companies"><img src="images/11282354.png" alt=""></span>
+                <p class="u-custom-font u-custom-item u-small-text u-text u-text-default u-text-variant u-text-11" data-custom-animation="{&quot;animation&quot;:{&quot;XXL&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:false,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;XL&quot;:{&quot;steps&quot;:[{&quot;dist&quot;:0.5,&quot;skip&quot;:0,&quot;blur&quot;:0,&quot;sticky&quot;:false,&quot;fixed&quot;:true,&quot;mx&quot;:0,&quot;my&quot;:0,&quot;op&quot;:0,&quot;rot&quot;:0,&quot;sx&quot;:1,&quot;sy&quot;:1,&quot;bgy&quot;:0}],&quot;hidden&quot;:false,&quot;start&quot;:{&quot;at&quot;:&quot;middle&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;LG&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:false,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;MD&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:false,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;SM&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:true,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;XS&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:true,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}}},&quot;container&quot;:&quot;&quot;}"> Business
+ Services</p>
+              </div>
+            </div>
+            <div class="u-align-center u-container-align-center u-container-align-center-lg u-container-align-center-md u-container-align-center-sm u-container-align-center-xl u-container-style u-list-item u-repeater-item u-list-item-12">
+              <div class="u-container-layout u-similar-container u-container-layout-12"><span class="u-custom-item u-file-icon u-grey-10 u-hover-feature u-icon u-icon-circle u-icon-12" data-animation-name="" data-animation-duration="0" data-animation-delay="0" data-animation-direction="" data-custom-animation="{&quot;animation&quot;:{&quot;XXL&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:false,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;XL&quot;:{&quot;steps&quot;:[{&quot;dist&quot;:0.5,&quot;skip&quot;:0,&quot;blur&quot;:0,&quot;sticky&quot;:false,&quot;fixed&quot;:true,&quot;mx&quot;:0,&quot;my&quot;:0,&quot;op&quot;:0,&quot;rot&quot;:0,&quot;sx&quot;:1,&quot;sy&quot;:1,&quot;bgy&quot;:0}],&quot;hidden&quot;:false,&quot;start&quot;:{&quot;at&quot;:&quot;middle&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;LG&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:false,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;MD&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:false,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;SM&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:true,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;XS&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:true,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}}},&quot;container&quot;:&quot;&quot;}" data-href="our-companies.html" data-page-id="1871005216" title="our companies"><img src="images/3247956.png" alt=""></span>
+                <p class="u-custom-font u-custom-item u-small-text u-text u-text-default u-text-variant u-text-12" data-custom-animation="{&quot;animation&quot;:{&quot;XXL&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:false,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;XL&quot;:{&quot;steps&quot;:[{&quot;dist&quot;:0.5,&quot;skip&quot;:0,&quot;blur&quot;:0,&quot;sticky&quot;:false,&quot;fixed&quot;:true,&quot;mx&quot;:0,&quot;my&quot;:0,&quot;op&quot;:0,&quot;rot&quot;:0,&quot;sx&quot;:1,&quot;sy&quot;:1,&quot;bgy&quot;:0}],&quot;hidden&quot;:false,&quot;start&quot;:{&quot;at&quot;:&quot;middle&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;LG&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:false,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;MD&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:false,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;SM&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:true,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}},&quot;XS&quot;:{&quot;steps&quot;:[],&quot;hidden&quot;:true,&quot;start&quot;:{&quot;at&quot;:&quot;bottom&quot;,&quot;off&quot;:0},&quot;end&quot;:{&quot;at&quot;:&quot;top&quot;,&quot;off&quot;:0}}},&quot;container&quot;:&quot;&quot;}"> Electro mechanical
+ &amp; Technical Works</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      
+      
+      
+      
+      
+    </section>
+    <section class="u-clearfix u-grey-5 u-section-4" id="block-4">
+      <div class="u-clearfix u-sheet u-sheet-1">
+        <h3 class="u-custom-font u-text u-text-color-var u-text-default u-text-1" data-animation-name="customAnimationIn" data-animation-duration="1000" data-animation-delay="0"> All Projects We’ve<br> Partnered With
+        </h3>
+        <a href="our-projects.html" data-page-id="2868629499" class="u-border-2 u-border-active-color-var u-border-color-var u-border-hover-color-var u-btn u-btn-round u-button-style u-color-var u-radius u-btn-1" title="our projects" data-animation-name="customAnimationIn" data-animation-duration="1000" data-animation-delay="0"><span class="u-file-icon u-icon u-text-white u-icon-1"><img src="images/5247475-f53cf577.png" alt=""></span>
+        </a>
+        <p class="u-custom-font u-text u-text-color-var u-text-2">Project 1</p>
+        <p class="u-custom-font u-text u-text-color-var u-text-3">Project 2</p>
+        <p class="u-custom-font u-text u-text-color-var u-text-4">Project 3</p>
+        <p class="u-custom-font u-text u-text-color-var u-text-5">Project 4</p>
+        <div class="u-expanded-width u-gallery u-layout-grid u-lightbox u-no-transition u-show-text-on-hover u-gallery-1">
+          <div class="u-gallery-inner u-gallery-inner-1">
+            <div class="u-effect-fade u-effect-hover-zoom u-gallery-item u-shape-rectangle">
+              <div class="u-back-slide" data-image-width="2500" data-image-height="1667">
+                <img class="u-back-image u-expanded u-back-image-1" src="images/Emirates-Flight-Training-Academy.jpg" alt="Emirates Flight Training Academy">
+              </div>
+              <div class="u-over-slide u-shading u-over-slide-1">
+                <h3 class="u-custom-font u-gallery-heading" style="font-family: &quot;Be Vietnam Pro&quot;; font-size: 1.5625rem;">Emirates Flight Training Academy</h3>
+              </div>
+            </div>
+            <div class="u-effect-fade u-effect-hover-zoom u-gallery-item u-shape-rectangle">
+              <div class="u-back-slide" data-image-width="990" data-image-height="660">
+                <img class="u-back-image u-expanded u-back-image-2" src="images/jumeirah1.jpg" alt="MADINAT JUMEIRAH SOUQ PHASE 3">
+              </div>
+              <div class="u-over-slide u-shading u-over-slide-2">
+                <h3 class="u-custom-font u-gallery-heading" style="font-family: &quot;Be Vietnam Pro&quot;; font-size: 1.5625rem;">MADINAT JUMEIRAH SOUQ PHASE 3</h3>
+              </div>
+            </div>
+            <div class="u-effect-fade u-effect-hover-zoom u-gallery-item u-shape-rectangle">
+              <div class="u-back-slide" data-image-width="1920" data-image-height="1080">
+                <img class="u-back-image u-expanded" src="images/mirage.webp" alt="THE ONE &amp;amp; ONLY ROYAL MIRAGE">
+              </div>
+              <div class="u-over-slide u-shading u-over-slide-3">
+                <h3 class="u-custom-font u-gallery-heading" style="font-family: &quot;Be Vietnam Pro&quot;; font-size: 1.5625rem;">THE ONE &amp; ONLY ROYAL MIRAGE</h3>
+              </div>
+            </div>
+            <div class="u-effect-fade u-effect-hover-zoom u-gallery-item u-shape-rectangle">
+              <div class="u-back-slide" data-image-width="660" data-image-height="990">
+                <img class="u-back-image u-expanded" src="images/mankhool.jpg" alt="AL MANKHOOL TOWERS">
+              </div>
+              <div class="u-over-slide u-shading u-over-slide-4">
+                <h3 class="u-custom-font u-gallery-heading" style="font-family: &quot;Be Vietnam Pro&quot;; font-size: 1.5625rem;">AL MANKHOOL TOWERS</h3>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="u-clearfix u-color-var u-section-5" id="block-7">
+      <div class="u-clearfix u-sheet u-sheet-1">
+        <h5 class="u-custom-font u-text u-text-default u-text-grey-5 u-text-1" data-animation-name="customAnimationIn" data-animation-duration="1000" data-animation-delay="0">Awards presented</h5>
+        <div class="u-container-style u-group u-radius u-white u-group-1" data-animation-name="customAnimationIn" data-animation-duration="1000" data-animation-delay="0">
+          <div class="u-container-layout u-valign-top-lg u-valign-top-md u-valign-top-sm u-valign-top-xs u-container-layout-1">
+            <img class="u-absolute-hcenter u-expanded u-image u-image-contain u-image-default u-preserve-proportions" src="images/DQAA-1.png" alt="" data-image-width="1080" data-image-height="1080">
+          </div>
+        </div>
+        <div class="u-border-2 u-border-grey-75 u-container-style u-group u-radius u-white u-group-2" data-animation-name="customAnimationIn" data-animation-duration="1000" data-animation-delay="0">
+          <div class="u-container-layout u-container-layout-2">
+            <img class="u-absolute-hcenter u-expanded u-image u-image-contain u-image-default u-preserve-proportions" src="images/DSES-1.png" alt="" data-image-width="1080" data-image-height="1080">
+          </div>
+        </div>
+        <div class="u-border-2 u-border-grey-75 u-container-style u-group u-radius u-white u-group-3" data-animation-name="customAnimationIn" data-animation-duration="1000" data-animation-delay="0">
+          <div class="u-container-layout u-container-layout-3">
+            <img class="u-absolute-hcenter-xs u-expanded u-image u-image-contain u-image-default u-preserve-proportions" src="images/BEA-1.png" alt="" data-image-width="1080" data-image-height="1080">
+          </div>
+        </div>
+        <div class="u-border-2 u-border-grey-75 u-container-style u-group u-radius u-white u-group-4" data-animation-name="customAnimationIn" data-animation-duration="1000" data-animation-delay="0">
+          <div class="u-container-layout u-container-layout-4">
+            <img class="u-absolute-hcenter-xs u-expanded u-image u-image-contain u-image-default u-preserve-proportions" src="images/27-YOE-1.png" alt="" data-image-width="1080" data-image-height="1080">
+          </div>
+        </div>
+      </div>
+    </section>
+    <div class="clients-bar-wrapper">
+        <div class="clients-bar-track">
+          <img src="images/1.png" alt="Parsons" class="client-logo" />
+          <img src="images/2.png" alt="Daman" class="client-logo" />
+          <img src="images/3.png" alt="Medstar" class="client-logo" />
+          <img src="images/4.png" alt="Canadian Specialist Hospital" class="client-logo" />
+          <img src="images/5.png" alt="Philips" class="client-logo" />
+          <img src="images/6.png" alt="Emirates NBD" class="client-logo" />
+          <img src="images/7.png" alt="Emirates NBD" class="client-logo" />
+          <img src="images/8.png" alt="Emirates NBD" class="client-logo" />
+          <img src="images/9.png" alt="Emirates NBD" class="client-logo" />
+          <img src="images/client-logos-10.png" alt="Emirates NBD" class="client-logo" />
+          <img src="images/client-logos-11.png" alt="Emirates NBD" class="client-logo" />
+          <img src="images/client-logos-13.png" alt="Emirates NBD" class="client-logo" />
+          <img src="images/client-logos-20.png" alt="Emirates NBD" class="client-logo" />
+          <img src="images/client-logos-21.png" alt="Emirates NBD" class="client-logo" />
+          <img src="images/client-logos-24.png" alt="Emirates NBD" class="client-logo" />
+          <img src="images/client-logos-27.png" alt="Emirates NBD" class="client-logo" />
+          <!-- Repeat for seamless loop -->
+          <img src="images/1.png" alt="Parsons" class="client-logo" />
+          <img src="images/2.png" alt="Daman" class="client-logo" />
+          <img src="images/3.png" alt="Medstar" class="client-logo" />
+          <img src="images/4.png" alt="Canadian Specialist Hospital" class="client-logo" />
+          <img src="images/5.png" alt="Philips" class="client-logo" />
+          <img src="images/6.png" alt="Emirates NBD" class="client-logo" />
+          <img src="images/7.png" alt="Emirates NBD" class="client-logo" />
+          <img src="images/8.png" alt="Emirates NBD" class="client-logo" />
+          <img src="images/9.png" alt="Emirates NBD" class="client-logo" />
+          <img src="images/client-logos-10.png" alt="Emirates NBD" class="client-logo" />
+          <img src="images/client-logos-11.png" alt="Emirates NBD" class="client-logo" />
+          <img src="images/client-logos-13.png" alt="Emirates NBD" class="client-logo" />
+          <img src="images/client-logos-20.png" alt="Emirates NBD" class="client-logo" />
+          <img src="images/client-logos-21.png" alt="Emirates NBD" class="client-logo" />
+          <img src="images/client-logos-24.png" alt="Emirates NBD" class="client-logo" />
+          <img src="images/client-logos-27.png" alt="Emirates NBD" class="client-logo" />
+
+        </div>
+      </div>
+      <!-- Clients Bar: End -->
+    <section class="u-clearfix u-grey-10 u-valign-middle-lg u-valign-middle-sm u-valign-middle-xl u-section-6" id="block-5">
+      <h3 class="u-custom-font u-text u-text-default u-text-1" data-animation-name="customAnimationIn" data-animation-duration="1000" data-animation-delay="0"> Let’s Build Something<br>Extraordinary – Together,<br> We 
+Create Endless Possibilities
+      </h3>
+      <h5 class="u-custom-font u-text u-text-default u-text-2" data-animation-name="customAnimationIn" data-animation-duration="1000" data-animation-delay="0"> Big Dreams? We’re Here to<br>Bring Them to Life! 
+      </h5>
+      <a href="" class="u-btn u-button-style u-color-var u-custom-font u-hover-color-var u-btn-1" data-animation-name="customAnimationIn" data-animation-duration="1000" data-animation-delay="0">get started​&nbsp;​&nbsp;<span class="u-file-icon u-icon u-icon-1"><img src="images/120827-8965abca.png" alt=""></span>
+      </a>
+    </section>
+    
+    
+    
+    
+    <footer class="u-align-center u-clearfix u-container-align-center u-footer u-grey-10 u-footer" id="footer"><div class="u-clearfix u-sheet u-sheet-1">
+        <div class="custom-expanded u-border-2 u-border-grey-30 u-line u-line-horizontal u-line-1"></div>
+        <img class="u-image u-image-contain u-image-default u-image-1" src="images/7c1b6f497530e10969f722afa6a0bfca.bhh-original-color-with-text-print.webp" alt="" data-image-width="12800" data-image-height="2832" data-href="./" data-page-id="82973182" title="Home"><span class="u-file-icon u-icon u-icon-1" data-href="https://x.com/buhaleebagroup"><img src="images/11823292.png" alt=""></span><span class="u-file-icon u-icon u-icon-2" data-href="https://www.facebook.com/buhaleebagroup"><img src="images/2449483.png" alt=""></span><span class="u-file-icon u-icon u-icon-3" data-href="https://www.linkedin.com/company/buhaleeba-holding-group/"><img src="images/618.png" alt=""></span><span class="u-file-icon u-icon u-icon-4" data-href="https://www.instagram.com/explore/locations/1601635703187634/buhaleeba-group/"><img src="images/5618785.png" alt=""></span>
+        <p class="u-text u-text-default u-text-1">Contact us</p>
+        <p class="u-align-left u-text u-text-default u-text-2">Careers</p>
+        <p class="u-text u-text-default u-text-3"> About Us</p>
+        <div class="u-border-2 u-border-grey-30 u-expanded-width-xs u-line u-line-horizontal u-line-2"></div>
+        <p class="u-text u-text-default-lg u-text-default-md u-text-default-sm u-text-default-xl u-text-4"> 2025 buhaleeba group. All Rights Reserved. </p>
+        <p class="u-text u-text-default u-text-5"> TERMS &amp; CONDITION </p>
+        <p class="u-text u-text-default u-text-6"> PRIVACY POLICY</p><span class="u-file-icon u-icon u-icon-5"><img src="images/2658057.png" alt=""></span>
+      </div></footer>
+</body></html>
